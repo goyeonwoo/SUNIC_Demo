@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사업기획보고서 취합 에이전트 — 프로토타입 v0.1</title>
+<style>
+  @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+  :root {
+    color-scheme: light;
+    --page:          #f6f4f2;
+    --surface-1:     #ffffff;
+    --text-primary:  #191216;
+    --text-secondary:#6d6367;
+    --text-muted:    #a29699;
+    --grid:          #eee9e7;
+    --baseline:      #d8d0cd;
+    --border:        rgba(25,18,22,.07);
+    --shadow-sm:     0 1px 2px rgba(25,18,22,.05);
+    --shadow-md:     0 2px 6px rgba(25,18,22,.05), 0 12px 32px rgba(25,18,22,.06);
+    --accent:        #ea002c;
+    --accent-deep:   #c00026;
+    --accent-soft:   #fdedf0;
+    --orange:        #f47725;
+    --orange-soft:   #fdf0e3;
+    --grad:          linear-gradient(135deg, #ea002c 0%, #f5551f 55%, #f47725 100%);
+    --series-1:      #ea002c;
+    --series-2:      #f47725;
+    --series-3:      #1baf7a;
+    --status-good:   #0ca30c;
+    --good-text:     #0a7a0a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: var(--page);
+    color: var(--text-primary);
+    display: flex;
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: rgba(234,0,44,.14); }
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb { background:#ddd3cf; border-radius:99px; border:3px solid var(--page); }
+  ::-webkit-scrollbar-track { background:transparent; }
+
+  /* ── 사이드바 ─────────────────────── */
+  .sidebar {
+    width: 236px; min-width: 236px;
+    background: linear-gradient(180deg, #250610 0%, #150308 100%);
+    color: #f6edef;
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+    transition: width .25s cubic-bezier(.4,0,.2,1), min-width .25s cubic-bezier(.4,0,.2,1);
+    overflow: hidden;
+  }
+  .sbar-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px;
+    padding: 26px 14px 20px 22px; }
+  .sidebar .logo { cursor:pointer; min-width:0; }
+  .sidebar .logo b { font-size: 15.5px; font-weight: 800; display:block; letter-spacing:-.01em; white-space:nowrap; }
+  .sidebar .logo span { font-size: 11px; font-weight:500; color:#b8858f; display:block; margin-top:4px; white-space:nowrap; letter-spacing:.02em; }
+  .collapse-btn {
+    all: unset; cursor: pointer; flex:none; width: 27px; height: 27px; border-radius: 8px;
+    display:flex; align-items:center; justify-content:center; color:#c79ba5; font-size: 12px;
+    transition: background .15s;
+  }
+  .collapse-btn:hover { background: rgba(255,255,255,.1); color:#fff; }
+  .nav { padding: 6px 12px; display:flex; flex-direction:column; gap:3px; }
+  .nav button {
+    all: unset; cursor: pointer; display:flex; align-items:center; gap:11px;
+    padding: 11px 13px; border-radius: 11px; font-size: 13.5px; font-weight:500; color:#cfacb4;
+    transition: background .16s, color .16s; white-space:nowrap;
+  }
+  .nav button:hover { background: rgba(255,255,255,.06); color:#fff; }
+  .nav button.active {
+    background: var(--grad); color:#fff; font-weight:700;
+    box-shadow: 0 6px 18px rgba(234,0,44,.35);
+  }
+  .nav .num {
+    width: 22px; height: 22px; border-radius: 7px; background: rgba(255,255,255,.09);
+    display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; flex:none;
+  }
+  .nav button.active .num { background: rgba(255,255,255,.22); }
+  .sidebar .foot { margin-top:auto; padding: 18px 22px; font-size: 11px; color:#8d6a73; border-top:1px solid rgba(255,255,255,.07); white-space:nowrap; }
+  /* 접힌 상태 */
+  .sidebar.collapsed { width: 70px; min-width: 70px; }
+  .sidebar.collapsed .logo { display: none; }
+  .sidebar.collapsed .sbar-top { justify-content: center; padding: 26px 0 20px; }
+  .sidebar.collapsed .nav { padding: 6px 10px; }
+  .sidebar.collapsed .nav button { justify-content: center; padding: 11px 0; gap: 0; }
+  .sidebar.collapsed .nav .txt { display: none; }
+  .sidebar.collapsed .foot { display: none; }
+
+  /* ── 메인 ─────────────────────────── */
+  .main {
+    flex:1; min-width:0; padding: 34px 42px 56px;
+    background:
+      radial-gradient(900px 420px at 92% -6%, rgba(244,119,37,.055), transparent 60%),
+      radial-gradient(760px 420px at -8% 108%, rgba(234,0,44,.04), transparent 55%);
+  }
+  .topbar { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom: 26px; gap:16px; flex-wrap:wrap; }
+  .topbar h1 { font-size: 23px; font-weight: 800; letter-spacing:-.02em; }
+  .topbar p  { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+  .demo-badge {
+    font-size: 11px; font-weight:600; letter-spacing:.03em; color:#8a7f83;
+    background:#fff; border:1px solid var(--border); box-shadow: var(--shadow-sm);
+    padding: 6px 13px; border-radius: 999px; white-space:nowrap;
+  }
+
+  .screen { display:none; }
+  .screen.active { display:block; animation: fade .22s ease; }
+  @keyframes fade { from { opacity:0; transform: translateY(6px);} to { opacity:1; transform:none;} }
+
+  .grid { display:grid; gap:16px; }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g32 { grid-template-columns: 3fr 2fr; }
+  @media (max-width: 1080px){ .g4 { grid-template-columns: repeat(2,1fr);} .g2,.g32 { grid-template-columns:1fr; } }
+
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow-sm);
+  }
+  .card h3 { font-size: 14.5px; font-weight:700; margin-bottom: 14px; letter-spacing:-.01em; }
+  .card .sub { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-left: 7px; }
+
+  /* 스탯 타일 */
+  .tile .label { font-size: 12px; font-weight:600; color: var(--text-muted); letter-spacing:.03em; }
+  .tile .value { font-size: 32px; font-weight: 800; letter-spacing: -.03em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .tile .value small { font-size: 15px; color: var(--text-muted); font-weight: 600; }
+  .tile .delta { font-size: 12px; margin-top: 5px; color: var(--text-muted); }
+  .tile .delta.up { color: var(--good-text); font-weight:600; }
+
+  /* 상태 칩 */
+  .chip { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:4px 10px; border-radius:999px; font-weight:600; }
+  .chip::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .chip.ok   { color:#0a7a0a; background:#e9f6e9; }
+  .chip.run  { color:#b3480e; background:var(--orange-soft); }
+  .chip.wait { color:#837a7e; background:#f1edec; }
+  .chip.err  { color:#b32334; background:#fdecee; }
+
+  table { width:100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align:left; color: var(--text-muted); font-weight:700; font-size:11px; letter-spacing:.05em; padding: 8px 12px; border-bottom:1px solid var(--grid); }
+  td { padding: 12px; border-bottom: 1px solid var(--grid); }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+  tr.rowhover:hover td { background:#fbf6f4; }
+
+  /* 바 차트 */
+  .bar-row { display:grid; grid-template-columns: 118px 1fr 34px; align-items:center; gap:10px; margin: 10px 0; }
+  .bar-row .bl { font-size: 12.5px; color: var(--text-secondary); text-align:right; }
+  .bar-track { display:block; background: transparent; height: 16px; position:relative; }
+  .bar-fill {
+    display:block; height: 16px; background: var(--accent); border-radius: 0 5px 5px 0;
+    transition: width .6s cubic-bezier(.2,.7,.3,1); width: 0;
+  }
+  .bar-row:hover .bar-fill { background: var(--accent-deep); }
+  .bar-row .bv { font-size: 12.5px; font-weight:600; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  .axis-note { font-size: 11.5px; color: var(--text-muted); margin-top: 8px; padding-left: 128px; }
+
+  /* 도넛(제출률) */
+  .donut-wrap { display:flex; align-items:center; gap:24px; }
+  .donut-legend { font-size: 12.5px; color: var(--text-secondary); display:flex; flex-direction:column; gap:8px; }
+  .lg-dot { display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:8px; }
+
+  /* 버튼 */
+  .btn {
+    all: unset; cursor:pointer; font-size: 13.5px; font-weight: 700; border-radius: 12px;
+    padding: 11px 20px; transition: transform .16s, box-shadow .16s, background .16s; text-align:center;
+    letter-spacing:-.01em;
+  }
+  .btn.primary { background: var(--grad); color:#fff; box-shadow: 0 6px 16px rgba(234,0,44,.26); }
+  .btn.primary:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(234,0,44,.32); }
+  .btn.ghost { border:1px solid var(--baseline); color:var(--text-secondary); background:#fff; }
+  .btn.ghost:hover { background:#f7f2f0; }
+  .btn:disabled, .btn.disabled { opacity:.45; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+  /* 업로드 */
+  .dropzone {
+    border: 1.5px dashed var(--baseline); border-radius: 16px; padding: 38px 20px;
+    text-align:center; color: var(--text-secondary); cursor:pointer; transition: all .18s;
+    background: #fcfaf9;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background:#fdf4f2; color:var(--accent-deep); }
+  .dropzone .ic { font-size: 26px; display:block; margin-bottom: 8px; }
+  .filelist { margin-top: 14px; display:flex; flex-direction:column; gap:8px; }
+  .file-item {
+    display:flex; align-items:center; gap:10px; font-size:13px;
+    border:1px solid var(--grid); border-radius:12px; padding:10px 14px; background:var(--surface-1);
+    box-shadow: var(--shadow-sm);
+  }
+  .file-item .fname { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; }
+  .mini-track { width:110px; height:5px; background:var(--grid); border-radius:99px; overflow:hidden; flex:none; }
+  .mini-fill { display:block; height:100%; background: var(--accent); border-radius:99px; width:0; transition: width .3s; }
+
+  /* 파이프라인 스텝 */
+  .steps { display:flex; gap:0; margin: 8px 0 4px; }
+  .step { flex:1; text-align:center; position:relative; padding-top: 32px; }
+  .step::before {
+    content:""; position:absolute; top:11px; left:0; right:0; height:2px; background: var(--grid);
+  }
+  .step:first-child::before { left:50%; } .step:last-child::before { right:50%; }
+  .step .dot {
+    position:absolute; top:4px; left:50%; transform:translateX(-50%);
+    width:16px; height:16px; border-radius:50%; background:var(--surface-1);
+    border:2px solid var(--baseline); z-index:1; transition: all .2s;
+  }
+  .step.done .dot { background: var(--status-good); border-color: var(--status-good); }
+  .step.now .dot { border-color: var(--accent); background:#fff; box-shadow: 0 0 0 5px var(--accent-soft); }
+  .step .sl { font-size: 12.5px; color: var(--text-secondary); }
+  .step .ss { font-size: 11px; color: var(--text-muted); display:block; }
+  .step.done .sl, .step.now .sl { color: var(--text-primary); font-weight:700; }
+
+  .rulelist { list-style:none; }
+  .rulelist li { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--grid); font-size:13px; align-items:baseline; }
+  .rulelist li:last-child { border:none; }
+  .rulelist .rk { color: var(--text-muted); font-weight:600; font-size:12px; min-width:88px; flex:none; }
+  .rulelist code { background:#f4efed; border-radius:6px; padding:1px 7px; font-size:12px; }
+
+  .bigprog { height: 8px; background: var(--grid); border-radius: 99px; overflow:hidden; margin: 14px 0 8px; }
+  .bigprog .f { height:100%; width:0; background: var(--grad); border-radius:99px; transition: width .35s; }
+  .prog-label { font-size: 12.5px; color: var(--text-secondary); min-height: 18px; }
+
+  /* 보고서 상세 */
+  .selrow { display:flex; align-items:center; gap:12px; margin-bottom: 18px; flex-wrap:wrap; }
+  select {
+    font: inherit; font-size: 13px; font-weight:600; padding: 9px 14px; border-radius: 11px;
+    border: 1px solid var(--baseline); background: #fff; color: var(--text-primary);
+    box-shadow: var(--shadow-sm); cursor:pointer;
+  }
+  .slide-mock {
+    aspect-ratio: 16/9; border:1px solid var(--grid); border-radius: 12px; background:#fff;
+    padding: 7% 8%; overflow:hidden; position:relative; font-size: 12px;
+  }
+  .slide-mock .stitle { font-weight: 800; font-size: 14px; margin-bottom: 8px; }
+  .slide-mock ul { list-style:none; }
+  .slide-mock li { margin: 3px 0; }
+  .badpt  { color:#b32334; background:#fdecee; border-radius:4px; padding:0 3px; }
+  .fixedpt{ color:#0a7a0a; background:#e9f6e9; border-radius:4px; padding:0 3px; }
+  .pane-label { font-size: 12px; font-weight:700; margin-bottom: 10px; display:flex; align-items:center; gap:8px; }
+  .pane-label .tag { font-size:10.5px; font-weight:700; padding:2px 9px; border-radius:99px; letter-spacing:.02em; }
+  .tag.orig { background:#fdecee; color:#b32334; }
+  .tag.fixd { background:#e9f6e9; color:#0a7a0a; }
+
+  .fixlist { list-style:none; font-size: 13px; }
+  .fixlist li { display:flex; gap:10px; padding: 9px 0; border-bottom: 1px solid var(--grid); }
+  .fixlist li:last-child { border:none; }
+  .fixlist .fico { flex:none; width:21px; height:21px; border-radius:7px; background:var(--orange-soft); color:#b3480e; font-size:11px; display:inline-flex; align-items:center; justify-content:center; font-weight:700; }
+  .fixlist .cnt { margin-left:auto; color:var(--text-muted); font-size:12px; flex:none; }
+
+  .fb-item { display:flex; gap:11px; padding: 12px 14px; border:1px solid var(--grid); border-radius:13px; margin-bottom:9px; align-items:flex-start; background:var(--surface-1); transition: border-color .15s, background .15s; }
+  .fb-item input { margin-top: 3px; accent-color: var(--accent); width:15px; height:15px; }
+  .fb-item.sel { border-color: rgba(234,0,44,.45); background:#fff7f6; }
+  .fb-item .fbt { font-size: 13px; }
+  .fb-item .fbt b { display:block; margin-bottom:2px; letter-spacing:-.01em; }
+  .fb-item .sev { font-size: 10.5px; font-weight:700; padding:2px 9px; border-radius:99px; flex:none; margin-top:2px; letter-spacing:.02em; }
+  .sev.high { background:#fdecee; color:#b32334; }
+  .sev.mid  { background:#fdf3d7; color:#8a6400; }
+  .sev.low  { background:#f1edec; color:#7c7377; }
+  .note { font-size: 12px; color: var(--text-muted); background:#f6f1ef; border-radius:10px; padding:10px 14px; margin-top: 12px; }
+
+  /* 동향 */
+  .kw { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; padding:6px 14px; border-radius:999px; border:1px solid var(--grid); background:#fff; box-shadow:var(--shadow-sm); margin: 0 6px 8px 0; cursor:default; }
+  .kw b { color:var(--accent-deep); font-weight:700; }
+  .kw .n { font-size:11px; color:var(--text-muted); }
+  .art { padding: 12px 0; border-bottom:1px solid var(--grid); }
+  .art:last-child { border:none; }
+  .art .t { font-size: 13.5px; font-weight:600; letter-spacing:-.01em; }
+  .art .m { font-size: 12px; color: var(--text-muted); margin-top:3px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .pill { font-size:10.5px; font-weight:700; padding:2px 9px; border-radius:99px; letter-spacing:.02em; }
+  .pill.news { background:var(--accent-soft); color:var(--accent-deep); }
+  .pill.pat  { background:var(--orange-soft); color:#b3480e; }
+  .rel { margin-left:auto; font-variant-numeric: tabular-nums; }
+  .relbar { display:inline-block; width:52px; height:4px; background:var(--grid); border-radius:99px; overflow:hidden; vertical-align:2px; margin-right:6px;}
+  .relbar i { display:block; height:100%; background:var(--accent); }
+
+  #graph text { font-family: inherit; }
+  .legend-inline { display:flex; gap:16px; font-size:12px; color:var(--text-secondary); margin-top:10px; flex-wrap:wrap; }
+
+  /* ── 홈 화면 ─────────────────────── */
+  .home-wrap {
+    min-height: calc(100vh - 130px);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding: 20px 0 48px;
+  }
+  .home-wrap h2 { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 52px; }
+  .home-wrap h2::before {
+    content:""; display:block; width:46px; height:5px; border-radius:99px;
+    background: var(--grad); margin: 0 auto 24px;
+  }
+  .home-grid { display:grid; grid-template-columns: repeat(4, 196px); gap: 20px; }
+  @media (max-width: 1180px){ .home-grid { grid-template-columns: repeat(2, 196px); } }
+  .home-card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 22px;
+    padding: 38px 16px 30px; cursor: pointer; text-align:center;
+    box-shadow: var(--shadow-sm);
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .home-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 40px rgba(234,0,44,.13);
+    border-color: rgba(234,0,44,.32);
+  }
+  .hicon {
+    width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 18px;
+    display:flex; align-items:center; justify-content:center;
+    background: var(--grad);
+    box-shadow: 0 8px 20px rgba(234,0,44,.28);
+  }
+  .hicon svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .home-card b { font-size: 15px; font-weight:700; display:block; letter-spacing:-.01em; }
+
+  .tooltip {
+    position: fixed; pointer-events:none; z-index: 50; background:#221a1e; color:#fff;
+    font-size: 12px; border-radius: 10px; padding: 8px 12px; opacity:0; transition:opacity .1s;
+    max-width: 240px; box-shadow: 0 8px 24px rgba(0,0,0,.28);
+  }
+</style>
+</head>
+<body data-palette="#ea002c,#f47725,#1baf7a">
+
+<aside class="sidebar">
+  <div class="sbar-top">
+    <div class="logo" onclick="goTo('home')">
+      <b>보고서 취합 에이전트</b>
+      <span>SUNI 5기 4팀 · 프로토타입 v0.1</span>
+    </div>
+    <button class="collapse-btn" id="cbtn" onclick="toggleSide()" title="사이드바 접기/펴기">◀</button>
+  </div>
+  <nav class="nav">
+    <button class="active" data-s="home" onclick="go('home',this)"><span class="num">⌂</span><span class="txt">홈</span></button>
+    <button data-s="s1" onclick="go('s1',this)"><span class="num">1</span><span class="txt">현황 대시보드</span></button>
+    <button data-s="s2" onclick="go('s2',this)"><span class="num">2</span><span class="txt">업로드 · 취합</span></button>
+    <button data-s="s3" onclick="go('s3',this)"><span class="num">3</span><span class="txt">보고서 상세</span></button>
+    <button data-s="s4" onclick="go('s4',this)"><span class="num">4</span><span class="txt">동향 인사이트</span></button>
+  </nav>
+  <div class="foot">데모 화면입니다.<br>모든 데이터는 더미입니다.</div>
+</aside>
+
+<main class="main">
+
+  <!-- ═══════════ 홈 ═══════════ -->
+  <section id="home" class="screen active">
+    <div class="home-wrap">
+      <h2>사업기획보고서 취합 에이전트</h2>
+      <div class="home-grid">
+        <div class="home-card" onclick="goTo('s1')">
+          <div class="hicon">
+            <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+          </div>
+          <b>현황 대시보드</b>
+        </div>
+        <div class="home-card" onclick="goTo('s2')">
+          <div class="hicon">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          </div>
+          <b>업로드 · 취합</b>
+        </div>
+        <div class="home-card" onclick="goTo('s3')">
+          <div class="hicon">
+            <svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="8.5" height="16" rx="1.5"/><rect x="13" y="4" width="8.5" height="16" rx="1.5"/><path d="M5.5 9h2.5M5.5 13h2.5M16 9h2.5M16 13h2.5"/></svg>
+          </div>
+          <b>보고서 상세</b>
+        </div>
+        <div class="home-card" onclick="goTo('s4')">
+          <div class="hicon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M10.8 7 6.3 16M13.2 7l4.5 9M7.4 18h9.2"/></svg>
+          </div>
+          <b>동향 인사이트</b>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ① 현황 대시보드 ═══════════ -->
+  <section id="s1" class="screen">
+    <div class="topbar">
+      <div>
+        <h1>현황 대시보드</h1>
+        <p>2026년 8월 사업기획보고서 · 마감 8/14 (금) 18:00</p>
+      </div>
+      <span class="demo-badge">DEMO · 더미 데이터</span>
+    </div>
+
+    <div class="grid g4" style="margin-bottom:14px;">
+      <div class="card tile">
+        <div class="label">제출 사업단</div>
+        <div class="value">6<small> / 8</small></div>
+        <div class="delta up">↑ 어제 +2곳 제출</div>
+      </div>
+      <div class="card tile">
+        <div class="label">처리 완료</div>
+        <div class="value">5<small> 건</small></div>
+        <div class="delta">1건 처리 중</div>
+      </div>
+      <div class="card tile">
+        <div class="label">발견된 양식 오류</div>
+        <div class="value">47<small> 건</small></div>
+        <div class="delta">보고서당 평균 7.8건</div>
+      </div>
+      <div class="card tile">
+        <div class="label">평균 처리 시간</div>
+        <div class="value">3<small>분</small> 12<small>초</small></div>
+        <div class="delta up">↑ 수작업 대비 −96%</div>
+      </div>
+    </div>
+
+    <div class="grid g32" style="margin-bottom:14px;">
+      <div class="card">
+        <h3>사업단별 제출 · 처리 현황</h3>
+        <table>
+          <thead><tr><th>사업단</th><th>제출</th><th>처리 상태</th><th class="num">오류</th><th class="num">제출 시각</th></tr></thead>
+          <tbody id="bizTable"></tbody>
+        </table>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px;">
+          <h3>오류 유형별 건수 <span class="sub">전체 47건</span></h3>
+          <div id="errChart"></div>
+          <div class="axis-note">막대에 마우스를 올리면 상세가 보입니다</div>
+        </div>
+        <div class="card">
+          <h3>제출률</h3>
+          <div class="donut-wrap">
+            <svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label="제출률 75%">
+              <circle cx="55" cy="55" r="44" fill="none" stroke="#e1e0d9" stroke-width="14"/>
+              <circle id="donutArc" cx="55" cy="55" r="44" fill="none" stroke="#ea002c" stroke-width="14"
+                stroke-linecap="round" stroke-dasharray="207.3 276.5" transform="rotate(-90 55 55)"/>
+              <text x="55" y="52" text-anchor="middle" font-size="20" font-weight="700" fill="#0b0b0b">75%</text>
+              <text x="55" y="70" text-anchor="middle" font-size="10" fill="#898781">6 / 8곳</text>
+            </svg>
+            <div class="donut-legend">
+              <span><i class="lg-dot" style="background:#ea002c"></i>제출 완료 6곳</span>
+              <span><i class="lg-dot" style="background:#e1e0d9"></i>미제출 2곳</span>
+              <span style="color:#a52e2e; font-size:12px;">미제출: 디지털트윈 · 로봇융합</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ② 업로드 · 취합 ═══════════ -->
+  <section id="s2" class="screen">
+    <div class="topbar">
+      <div>
+        <h1>업로드 · 취합</h1>
+        <p>사업단 PPT를 올리면 양식 검사 → 표준 양식 이관 → AI 피드백 → 통합본 생성 순서로 처리됩니다</p>
+      </div>
+      <span class="demo-badge">DEMO · 더미 데이터</span>
+    </div>
+
+    <div class="grid g2" style="margin-bottom:14px;">
+      <div class="card">
+        <h3>보고서 업로드</h3>
+        <div class="dropzone" id="dz" onclick="fakeUpload()">
+          <span class="ic">📄</span>
+          <b>PPT 파일을 끌어다 놓거나 클릭하세요</b><br>
+          <span style="font-size:12px;">.pptx · 사업단당 1개 파일 · 최대 50MB</span>
+        </div>
+        <div class="filelist" id="fileList">
+          <div class="file-item">✅<span class="fname">배터리소재사업단_사업기획_v3.pptx</span><span class="mini-track"><span class="mini-fill" style="width:100%"></span></span><span class="chip ok">완료</span></div>
+          <div class="file-item">✅<span class="fname">수소에너지사업단_기획보고서.pptx</span><span class="mini-track"><span class="mini-fill" style="width:100%"></span></span><span class="chip ok">완료</span></div>
+          <div class="file-item">⏳<span class="fname">바이오헬스사업단_최종_진짜최종.pptx</span><span class="mini-track"><span class="mini-fill" style="width:62%"></span></span><span class="chip run">처리 중</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>적용 중인 양식 기준 <span class="sub">standard_rules.yaml</span></h3>
+        <ul class="rulelist">
+          <li><span class="rk">글머리 기호</span><span>3단계 — <code>•</code> → <code>–</code> → <code>·</code> 외 기호는 자동 교체</span></li>
+          <li><span class="rk">들여쓰기</span><span>단계당 2칸, <code>paragraph.level</code> 0–2만 허용</span></li>
+          <li><span class="rk">제목</span><span>맑은 고딕 20pt Bold, 자간 <code>-30</code></span></li>
+          <li><span class="rk">본문</span><span>맑은 고딕 13pt, 자간 <code>-50</code>, 줄간격 1.2</span></li>
+          <li><span class="rk">개체</span><span>차트·엑셀 붙여넣기는 이미지로 변환 후 삽입</span></li>
+          <li><span class="rk">정리</span><span>빈 텍스트상자 제거, 연속 공백 1칸으로 축소</span></li>
+        </ul>
+        <div class="note">기준은 팀이 규칙 파일로 직접 정의합니다. 멘토님 더미 데이터 확인 후 확정 예정.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>처리 파이프라인</h3>
+      <div class="steps" id="pipeSteps">
+        <div class="step done"><span class="dot"></span><span class="sl">업로드 감지</span><span class="ss">n8n 트리거</span></div>
+        <div class="step done"><span class="dot"></span><span class="sl">양식 검사 · 이관</span><span class="ss">Python (FastAPI)</span></div>
+        <div class="step now"><span class="dot"></span><span class="sl">AI 내용 피드백</span><span class="ss">LLM 분석</span></div>
+        <div class="step"><span class="dot"></span><span class="sl">통합 PPT 생성</span><span class="ss">사업단 순서 병합</span></div>
+      </div>
+      <div class="bigprog"><div class="f" id="mergeFill"></div></div>
+      <div class="prog-label" id="mergeLabel">대기 중 — 6개 보고서가 병합 준비되었습니다</div>
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <button class="btn primary" id="mergeBtn" onclick="runMerge()">통합 PPT 생성 실행</button>
+        <button class="btn ghost disabled" id="dlBtn">통합본 다운로드 (.pptx)</button>
+      </div>
+      <div class="note">피드백은 담당자가 <b>체크한 항목만</b> 최종 PPT의 발표자 노트로 들어갑니다. 항목별 재배치 없이 사업단 순서대로 이어붙입니다.</div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ③ 보고서 상세 ═══════════ -->
+  <section id="s3" class="screen">
+    <div class="topbar">
+      <div>
+        <h1>보고서 상세</h1>
+        <p>원본과 교정 결과를 비교하고, 최종본에 넣을 피드백을 선택합니다</p>
+      </div>
+      <span class="demo-badge">DEMO · 더미 데이터</span>
+    </div>
+
+    <div class="selrow">
+      <label style="font-size:13px; color:var(--text-secondary);">사업단 선택</label>
+      <select id="bizSel" onchange="pickBiz(this.value)">
+        <option value="0">배터리소재사업단 — 오류 12건</option>
+        <option value="1">수소에너지사업단 — 오류 9건</option>
+        <option value="2">AI반도체사업단 — 오류 8건</option>
+      </select>
+      <span class="chip ok" style="margin-left:auto;">교정 완료</span>
+    </div>
+
+    <div class="grid g2" style="margin-bottom:14px;">
+      <div class="card">
+        <div class="pane-label"><span class="tag orig">원본</span> 제출된 슬라이드 3 / 14</div>
+        <div class="slide-mock">
+          <div class="stitle" style="font-family:'Batang',serif;">2026년 사업 추진계획</div>
+          <ul>
+            <li><span class="badpt">▶</span> 전고체 배터리 파일럿 라인 구축</li>
+            <li style="margin-left:8px; font-size:14px;"><span class="badpt">※</span> <span class="badpt" title="본문 15pt">황화물계 전해질 양산 검증&nbsp;&nbsp;&nbsp;(15pt)</span></li>
+            <li style="margin-left:34px;"><span class="badpt">✓</span> 협력사 2곳 선정<span class="badpt">&nbsp;&nbsp;&nbsp;&nbsp;</span>완료</li>
+            <li><span class="badpt">▶</span> 건식 전극 공정 검토</li>
+          </ul>
+          <div style="position:absolute; right:8%; bottom:12%; width:34%; border:1.5px dashed #d03b3b; border-radius:6px; padding:6px; font-size:10px; color:#a52e2e; text-align:center;">엑셀 붙여넣기 차트<br>(복사 시 깨짐)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pane-label"><span class="tag fixd">교정본</span> 표준 양식으로 새로 이관됨</div>
+        <div class="slide-mock" style="border-color:#bfe0bf;">
+          <div class="stitle">2026년 사업 추진계획</div>
+          <ul>
+            <li><span class="fixedpt">•</span> 전고체 배터리 파일럿 라인 구축</li>
+            <li style="margin-left:16px;"><span class="fixedpt">–</span> 황화물계 전해질 양산 검증 <span class="fixedpt">(13pt)</span></li>
+            <li style="margin-left:32px;"><span class="fixedpt">·</span> 협력사 2곳 선정 완료</li>
+            <li><span class="fixedpt">•</span> 건식 전극 공정 검토</li>
+          </ul>
+          <div style="position:absolute; right:8%; bottom:12%; width:34%; border:1px solid #bfe0bf; border-radius:6px; padding:6px; font-size:10px; color:#0a7a0a; text-align:center; background:#f4faf4;">차트 → 이미지 변환<br>삽입 완료</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>수정 내역 <span class="sub" id="fixCount">12건</span></h3>
+        <ul class="fixlist" id="fixList"></ul>
+      </div>
+      <div class="card">
+        <h3>AI 내용 피드백 <span class="sub">체크한 항목만 최종본에 반영</span></h3>
+        <div id="fbList"></div>
+        <div class="note">⚠️ PPT 댓글 기능은 도구 제약으로 사용할 수 없어, 선택된 피드백은 해당 슬라이드의 <b>발표자 노트</b>에 기록됩니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ④ 동향 인사이트 ═══════════ -->
+  <section id="s4" class="screen">
+    <div class="topbar">
+      <div>
+        <h1>동향 인사이트</h1>
+        <p>보고서에서 추출한 키워드로 뉴스·특허를 하이브리드 검색(BM25 + 임베딩)해 미리 수집한 결과입니다</p>
+      </div>
+      <span class="demo-badge">DEMO · 더미 데이터</span>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h3>추출 키워드 <span class="sub">배터리소재사업단 보고서 기준 · n8n이 6시간마다 사전 수집</span></h3>
+      <div>
+        <span class="kw"><b>전고체 배터리</b><span class="n">기사 14</span></span>
+        <span class="kw"><b>황화물 전해질</b><span class="n">기사 8 · 특허 5</span></span>
+        <span class="kw"><b>리튬메탈 음극</b><span class="n">기사 6</span></span>
+        <span class="kw"><b>건식 전극 공정</b><span class="n">기사 4 · 특허 3</span></span>
+        <span class="kw"><b>파일럿 라인</b><span class="n">기사 3</span></span>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>관련 기사 · 특허 <span class="sub">관련도순 정렬 (리랭커 적용)</span></h3>
+        <div id="artList"></div>
+      </div>
+      <div class="card">
+        <h3>기업 – 기술 관계 그래프 <span class="sub">LLM 엔티티 추출</span></h3>
+        <svg id="graph" viewBox="0 0 520 360" width="100%" role="img" aria-label="기업과 기술의 관계 그래프"></svg>
+        <div class="legend-inline">
+          <span><i class="lg-dot" style="background:#ea002c"></i>우리 사업</span>
+          <span><i class="lg-dot" style="background:#f47725"></i>기업</span>
+          <span><i class="lg-dot" style="background:#1baf7a"></i>기술</span>
+        </div>
+        <div class="note">노드에 마우스를 올리면 연결 관계가 강조됩니다.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="tooltip" id="tip"></div>
+
+<script>
+/* ───────── 화면 전환 ───────── */
+function go(id, btn){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if(id === 's1') drawErrChart();
+}
+function goTo(id){
+  var btn = document.querySelector('.nav button[data-s="' + id + '"]');
+  go(id, btn);
+}
+function toggleSide(){
+  var sb = document.querySelector('.sidebar');
+  sb.classList.toggle('collapsed');
+  document.getElementById('cbtn').textContent = sb.classList.contains('collapsed') ? '▶' : '◀';
+}
+
+/* ───────── 툴팁 ───────── */
+var tip = document.getElementById('tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.opacity = 1;
+  tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 10) + 'px'; }
+function hideTip(){ tip.style.opacity = 0; }
+
+/* ───────── ① 대시보드 데이터 ───────── */
+var BIZ = [
+  ['배터리소재사업단',   'ok',  '완료',   12, '7/27 14:02'],
+  ['수소에너지사업단',   'ok',  '완료',    9, '7/27 16:41'],
+  ['AI반도체사업단',     'ok',  '완료',    8, '7/28 09:15'],
+  ['스마트팩토리사업단', 'ok',  '완료',    7, '7/28 11:30'],
+  ['친환경모빌리티사업단','ok', '완료',    6, '7/28 17:22'],
+  ['바이오헬스사업단',   'run', '처리 중', 5, '7/29 10:05'],
+  ['디지털트윈사업단',   'wait','미제출',  0, '—'],
+  ['로봇융합사업단',     'wait','미제출',  0, '—']
+];
+var tb = document.getElementById('bizTable');
+BIZ.forEach(function(r){
+  var submitted = r[1] !== 'wait';
+  tb.insertAdjacentHTML('beforeend',
+    '<tr class="rowhover"><td><b>' + r[0] + '</b></td>' +
+    '<td>' + (submitted ? '<span class="chip ok">제출</span>' : '<span class="chip err">미제출</span>') + '</td>' +
+    '<td><span class="chip ' + r[1] + '">' + r[2] + '</span></td>' +
+    '<td class="num">' + (submitted ? r[3] + '건' : '—') + '</td>' +
+    '<td class="num" style="color:var(--text-muted)">' + r[4] + '</td></tr>');
+});
+
+var ERRS = [
+  ['글머리 기호 불일치', 12, '표준 기호(• – ·) 외 사용'],
+  ['들여쓰기 오류',       9, '단계별 들여쓰기 규칙 위반'],
+  ['글꼴 불일치',         8, '맑은 고딕 외 글꼴 사용'],
+  ['글자 크기 오류',      7, '본문 13pt 규칙 위반'],
+  ['불필요한 빈칸',       6, '연속 공백 · 빈 텍스트상자'],
+  ['자간 미적용',         5, '자간 -50 미적용']
+];
+var errDrawn = false;
+function drawErrChart(){
+  var box = document.getElementById('errChart');
+  if(!errDrawn){
+    var max = 12;
+    ERRS.forEach(function(e){
+      box.insertAdjacentHTML('beforeend',
+        '<div class="bar-row" data-d="' + e[2] + '"><span class="bl">' + e[0] + '</span>' +
+        '<span class="bar-track"><span class="bar-fill" data-w="' + (e[1]/max*100) + '"></span></span>' +
+        '<span class="bv">' + e[1] + '</span></div>');
+    });
+    box.querySelectorAll('.bar-row').forEach(function(row){
+      row.addEventListener('mousemove', function(ev){
+        showTip(ev, '<b>' + row.querySelector('.bl').textContent + ' · ' +
+          row.querySelector('.bv').textContent + '건</b><br>' + row.dataset.d);
+      });
+      row.addEventListener('mouseleave', hideTip);
+    });
+    errDrawn = true;
+  }
+  requestAnimationFrame(function(){
+    document.querySelectorAll('#errChart .bar-fill').forEach(function(f){ f.style.width = f.dataset.w + '%'; });
+  });
+}
+drawErrChart();
+
+/* ───────── ② 업로드 · 병합 ───────── */
+var fakeNames = ['AI반도체사업단_사업기획.pptx','스마트팩토리사업단_보고서_v2.pptx','친환경모빌리티_기획최종.pptx'];
+var fakeIdx = 0;
+function fakeUpload(){
+  var name = fakeNames[fakeIdx % fakeNames.length]; fakeIdx++;
+  var list = document.getElementById('fileList');
+  var el = document.createElement('div');
+  el.className = 'file-item';
+  el.innerHTML = '⏳<span class="fname">' + name + '</span><span class="mini-track"><span class="mini-fill"></span></span><span class="chip run">업로드 중</span>';
+  list.prepend(el);
+  var fill = el.querySelector('.mini-fill'), chip = el.querySelector('.chip'), p = 0;
+  var t = setInterval(function(){
+    p += 18 + Math.floor(p/4);
+    if(p >= 100){ p = 100; clearInterval(t);
+      chip.className = 'chip ok'; chip.textContent = '완료';
+      el.firstChild.textContent = '✅';
+    }
+    fill.style.width = p + '%';
+  }, 260);
+}
+
+var MERGE_STEPS = [
+  [12, '양식 기준 로드 중… (standard_rules.yaml)'],
+  [30, '6개 보고서 텍스트 · 표 이관 중 (run 병합 전처리)'],
+  [52, '이미지 rId 재매핑 · 차트 이미지 변환 중'],
+  [74, '선택된 피드백 9건을 발표자 노트에 기록 중'],
+  [92, '사업단 순서대로 병합 중 (1→6)'],
+  [100, '✅ 통합본 생성 완료 — 통합_사업기획보고서_2026-08.pptx (74슬라이드)']
+];
+var merging = false;
+function runMerge(){
+  if(merging) return; merging = true;
+  var btn = document.getElementById('mergeBtn'), fill = document.getElementById('mergeFill'),
+      lab = document.getElementById('mergeLabel'), i = 0;
+  btn.classList.add('disabled');
+  var t = setInterval(function(){
+    var s = MERGE_STEPS[i];
+    fill.style.width = s[0] + '%'; lab.textContent = s[1];
+    var steps = document.querySelectorAll('#pipeSteps .step');
+    if(s[0] >= 52){ steps[2].classList.remove('now'); steps[2].classList.add('done'); steps[3].classList.add('now'); }
+    if(s[0] === 100){
+      clearInterval(t);
+      steps[3].classList.remove('now'); steps[3].classList.add('done');
+      lab.style.color = 'var(--good-text)'; lab.style.fontWeight = '600';
+      var dl = document.getElementById('dlBtn');
+      dl.classList.remove('disabled');
+      dl.classList.add('primary'); dl.classList.remove('ghost');
+      dl.onclick = function(){ alert('데모 화면입니다 — 실제 서비스에서는 통합 PPT가 다운로드됩니다.'); };
+    }
+    i++;
+  }, 900);
+}
+
+/* ───────── ③ 보고서 상세 ───────── */
+var FIXES = [
+  [
+    ['기호','글머리 기호 ▶ ※ ✓ → 표준 기호(• – ·) 교체','12곳'],
+    ['크기','본문 15pt → 13pt 통일','슬라이드 4 · 7 · 9'],
+    ['자간','본문 자간 -50 적용 (rPr spc)','전체 슬라이드'],
+    ['개체','엑셀 붙여넣기 차트 → 이미지 변환 삽입','2개'],
+    ['정리','빈 텍스트상자 제거 · 연속 공백 축소','3개 · 17곳'],
+    ['글꼴','바탕체 제목 → 맑은 고딕 20pt Bold','슬라이드 3']
+  ],
+  [
+    ['기호','글머리 기호 ◆ → 표준 기호 교체','7곳'],
+    ['들여쓰기','level 4 초과 문단 → 2단계로 정리','5곳'],
+    ['글꼴','굴림체 본문 → 맑은 고딕 13pt','슬라이드 2 · 5'],
+    ['정리','빈 텍스트상자 제거','2개']
+  ],
+  [
+    ['크기','제목 24pt → 20pt 통일','4곳'],
+    ['기호','숫자 글머리 → 표준 기호 교체','6곳'],
+    ['개체','OLE 표 개체 → 이미지 변환','1개'],
+    ['정리','연속 공백 축소','9곳']
+  ]
+];
+var FEEDBACK = [
+  [
+    ['high','예산 근거 부족','파일럿 라인 구축 비용 42억 원의 산출 근거(장비 내역, 단가)가 없습니다. 상세 내역 요청을 권장합니다.'],
+    ['mid','일정 리스크 미기재','협력사 선정이 지연될 경우의 대안 일정이 없습니다. 리스크 대응 슬라이드 추가를 권장합니다.'],
+    ['mid','성과 지표 모호','"양산 검증 완료"의 판정 기준(수율·용량 유지율 등)이 정의되어 있지 않습니다.'],
+    ['low','전년 대비 변화 미표기','2025년 계획 대비 달라진 점을 요약하면 취합 보고서에서 비교가 쉬워집니다.']
+  ],
+  [
+    ['high','수요처 확보 계획 없음','생산된 수소의 구매 의향서(LOI) 등 수요 근거가 없습니다.'],
+    ['mid','인허가 일정 낙관적','환경영향평가 기간이 통상 대비 짧게 잡혀 있습니다. 근거 확인이 필요합니다.'],
+    ['low','용어 혼용','"그린수소/청정수소" 용어가 혼용되어 있습니다. 정의 통일을 권장합니다.']
+  ],
+  [
+    ['high','경쟁사 분석 부재','주요 경쟁사(파운드리 3사) 대비 차별점 서술이 없습니다.'],
+    ['mid','인력 계획 불일치','본문 인력 24명과 예산표 인건비 기준 인원 18명이 불일치합니다.'],
+    ['low','약어 미정의','NPU·PIM 등 약어의 최초 정의가 없습니다.']
+  ]
+];
+function pickBiz(i){
+  i = +i;
+  var fx = document.getElementById('fixList'); fx.innerHTML = '';
+  FIXES[i].forEach(function(f){
+    fx.insertAdjacentHTML('beforeend',
+      '<li><span class="fico">' + f[0][0] + '</span><span>' + f[1] + '</span><span class="cnt">' + f[2] + '</span></li>');
+  });
+  document.getElementById('fixCount').textContent = [12,9,8][i] + '건';
+  var fb = document.getElementById('fbList'); fb.innerHTML = '';
+  FEEDBACK[i].forEach(function(f, k){
+    var sev = f[0], id = 'fb' + i + '_' + k;
+    fb.insertAdjacentHTML('beforeend',
+      '<label class="fb-item' + (sev === 'high' ? ' sel' : '') + '" for="' + id + '">' +
+      '<input type="checkbox" id="' + id + '"' + (sev === 'high' ? ' checked' : '') + '>' +
+      '<span class="fbt"><b>' + f[1] + '</b>' + f[2] + '</span>' +
+      '<span class="sev ' + sev + '">' + (sev === 'high' ? '중요' : sev === 'mid' ? '권장' : '참고') + '</span></label>');
+  });
+  fb.querySelectorAll('input').forEach(function(cb){
+    cb.addEventListener('change', function(){ cb.closest('.fb-item').classList.toggle('sel', cb.checked); });
+  });
+}
+pickBiz(0);
+
+/* ───────── ④ 기사 목록 ───────── */
+var ARTS = [
+  ['news','도요타, 2027년 전고체 배터리 탑재 차량 양산 계획 재확인','닛케이 · 7/26', 0.94],
+  ['pat','황화물계 고체 전해질의 대기 안정성 개선 조성물 (KR 출원)','특허청 · 7/21', 0.91],
+  ['news','삼성SDI, 전고체 파일럿 "S라인" 샘플 고객사 평가 착수','전자신문 · 7/24', 0.89],
+  ['news','QuantumScape, 리튬메탈 분리막 수율 개선 발표… 주가 급등','로이터 · 7/22', 0.84],
+  ['pat','건식 전극 제조용 바인더 섬유화 공정 (US 등록)','USPTO · 7/15', 0.81],
+  ['news','LG에너지솔루션, 건식 전극 공정 2028년 상용화 목표','한국경제 · 7/18', 0.78]
+];
+var al = document.getElementById('artList');
+ARTS.forEach(function(a){
+  al.insertAdjacentHTML('beforeend',
+    '<div class="art"><div class="t">' + a[1] + '</div>' +
+    '<div class="m"><span class="pill ' + a[0] + '">' + (a[0] === 'news' ? '뉴스' : '특허') + '</span>' +
+    '<span>' + a[2] + '</span>' +
+    '<span class="rel"><span class="relbar"><i style="width:' + (a[3]*100) + '%"></i></span>관련도 ' + a[3].toFixed(2) + '</span></div></div>');
+});
+
+/* ───────── ④ 관계 그래프 (SVG) ───────── */
+var NODES = [
+  {id:'us',  x:260, y:180, r:34, c:'#ea002c', t:'우리 사업',      d:'배터리소재사업단 기획안'},
+  {id:'ssdi',x:95,  y:75,  r:24, c:'#f47725', t:'삼성SDI',        d:'전고체 파일럿 S라인 운영'},
+  {id:'toy', x:425, y:70,  r:24, c:'#f47725', t:'도요타',          d:'2027 양산 목표'},
+  {id:'qs',  x:455, y:250, r:24, c:'#f47725', t:'QuantumScape',   d:'리튬메탈 분리막'},
+  {id:'lg',  x:80,  y:280, r:24, c:'#f47725', t:'LG에너지솔루션', d:'건식 전극 2028 상용화'},
+  {id:'sulf',x:250, y:60,  r:20, c:'#1baf7a', t:'황화물 전해질',   d:'특허 5건 · 기사 8건'},
+  {id:'limt',x:400, y:160, r:20, c:'#1baf7a', t:'리튬메탈 음극',   d:'기사 6건'},
+  {id:'dry', x:175, y:300, r:20, c:'#1baf7a', t:'건식 전극',       d:'특허 3건 · 기사 4건'}
+];
+var EDGES = [
+  ['us','sulf','핵심 기술'], ['us','limt','검토 중'], ['us','dry','공정 검토'],
+  ['ssdi','sulf','파일럿 적용'], ['toy','sulf','양산 개발'],
+  ['qs','limt','상용화 선도'], ['lg','dry','공정 개발'], ['toy','limt','공동 연구']
+];
+var svg = document.getElementById('graph');
+var NS = 'http://www.w3.org/2000/svg';
+function nodeById(id){ for(var i=0;i<NODES.length;i++){ if(NODES[i].id===id) return NODES[i]; } }
+EDGES.forEach(function(e){
+  var a = nodeById(e[0]), b = nodeById(e[1]);
+  var ln = document.createElementNS(NS,'line');
+  ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y);
+  ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y);
+  ln.setAttribute('stroke','#c3c2b7'); ln.setAttribute('stroke-width','1.5');
+  ln.dataset.a = e[0]; ln.dataset.b = e[1];
+  svg.appendChild(ln);
+  var mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+  var lb = document.createElementNS(NS,'text');
+  lb.setAttribute('x',mx); lb.setAttribute('y',my-4); lb.setAttribute('text-anchor','middle');
+  lb.setAttribute('font-size','9'); lb.setAttribute('fill','#898781');
+  lb.textContent = e[2];
+  svg.appendChild(lb);
+});
+NODES.forEach(function(n){
+  var g = document.createElementNS(NS,'g');
+  g.style.cursor = 'default';
+  var c = document.createElementNS(NS,'circle');
+  c.setAttribute('cx',n.x); c.setAttribute('cy',n.y); c.setAttribute('r',n.r);
+  c.setAttribute('fill',n.c);
+  c.setAttribute('stroke','#fcfcfb'); c.setAttribute('stroke-width','2');
+  g.appendChild(c);
+  var t = document.createElementNS(NS,'text');
+  t.setAttribute('x',n.x); t.setAttribute('y',n.y + n.r + 13); t.setAttribute('text-anchor','middle');
+  t.setAttribute('font-size','11'); t.setAttribute('font-weight','600'); t.setAttribute('fill','#0b0b0b');
+  t.textContent = n.t;
+  g.appendChild(t);
+  g.addEventListener('mousemove', function(ev){
+    showTip(ev, '<b>' + n.t + '</b><br>' + n.d);
+    svg.querySelectorAll('line').forEach(function(l){
+      var hit = (l.dataset.a === n.id || l.dataset.b === n.id);
+      l.setAttribute('stroke', hit ? '#ea002c' : '#e1e0d9');
+      l.setAttribute('stroke-width', hit ? '2.5' : '1.5');
+    });
+  });
+  g.addEventListener('mouseleave', function(){
+    hideTip();
+    svg.querySelectorAll('line').forEach(function(l){
+      l.setAttribute('stroke','#c3c2b7'); l.setAttribute('stroke-width','1.5');
+    });
+  });
+  svg.appendChild(g);
+});
+</script>
+</body>
+</html>
